@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Bill v2.2 - Gold & Silver Calculator (UI Update)</title>
+    <style>
+      /* Global Styles & Fonts */
+      body {
+        font-family: 'Inter', sans-serif;
+        margin: 10px;
+        color: #111;
+        background-color: #f0f2f5;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        font-size: 14px;
+      }
+      h2 {
+        margin: 10px 0;
+        font-size: 16px;
+        text-align: center;
+      }
+
+      /* Calculator Table Styles */
+      #calculator-section {
+        width: 100%;
+        max-width: 1200px;
+        margin-bottom: 20px;
+        background-color: #fff;
+        padding: 15px;
+        border-radius: 8px;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+      }
+      .rate-inputs {
+        margin-bottom: 10px;
+        display: flex;
+        gap: 10px;
+        justify-content: center;
+      }
+      .rate-inputs label {
+        font-weight: bold;
+      }
+      .rate-inputs input {
+        width: 100px;
+        text-align: right;
+        padding: 6px 4px;
+        border: 1px solid #ccc;
+        border-radius: 4px;
+      }
+      #calcTable, #calcTable th, #calcTable td {
+        border-collapse: collapse;
+        border: 1px solid #ccc;
+        padding: 6px 4px;
+        font-size: 13px;
+      }
+      #calcTable {
+        width: 100%;
+      }
+      #calcTable input, #calcTable select {
+        width: 100%;
+        box-sizing: border-box;
+        padding: 6px 4px;
+        font-size: 13px;
+        border: 1px solid #ccc;
+        border-radius: 4px;
+        text-align: right;
+      }
+      #calcTable th, #calcTable td {
+        text-align: right; /* Default right alignment */
+      }
+      #calcTable th:first-child, #calcTable td:first-child {
+        text-align: left; 
+        min-width: 90px; 
+      }
+      #calcTable th:nth-child(2), #calcTable td:nth-child(2) {
+        text-align: left; 
+        min-width: 150px; 
+      }
+      #calcTable th:nth-child(9), #calcTable td:nth-child(9) {
+        min-width: 120px; 
+      }
+      
+      /* Control Buttons */
+      .control-buttons {
+          margin-top: 15px;
+          display: flex;
+          justify-content: center;
+          gap: 15px;
+      }
+      .control-buttons button {
+          padding: 10px 20px;
+          font-size: 16px;
+          font-weight: bold;
+          border-radius: 5px;
+          border: none;
+          cursor: pointer;
+          color: white;
+          box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+          transition: background-color 0.3s;
+      }
+      #btnClear {
+          background-color: #d9534f; /* Red */
+      }
+      #btnClear:hover {
+          background-color: #c9302c;
+      }
+      #btnPrint {
+          background-color: #5cb85c; /* Green */
+      }
+      #btnPrint:hover {
+          background-color: #4cae4c;
+      }
+      #btnExit {
+          background-color: #5bc0de; /* Blue */
+      }
+      #btnExit:hover {
+          background-color: #31b0d5;
+      }
+
+
+      /* Bill Container - Altered to match PDF layout and colors */
+      #bill-container {
+        width: 100%;
+        max-width: 1123px; /* A4 Landscape width at 96 DPI */
+        background: #fdfae5; /* Light cream color from the image */
+        border: 1px solid #ccc;
+        padding: 20px;
+        box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        font-size: 14px;
+        color: #000;
+        border-radius: 8px;
+      }
+
+      /* Header Section */
+      .bill-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        padding-bottom: 15px;
+        margin-bottom: 20px;
+      }
+      .bill-header .shop-info {
+        flex-grow: 1;
+        font-size: 12px;
+        color: #fff;
+        background-color: #630538; /* Dark maroon from image */
+        padding: 10px;
+        border-radius: 4px;
+      }
+      .bill-header .shop-info h1 {
+        font-size: 24px;
+        color: #fff;
+        margin: 0;
+        font-weight: bold;
+      }
+      .bill-header .bill-details {
+        text-align: right;
+        margin-left: 20px;
+        background-color: #b9e7c5; /* Light green from image */
+        padding: 10px;
+        border-radius: 4px;
+        min-width: 250px;
+      }
+      .bill-header .bill-details p {
+        margin: 0;
+        font-size: 12px;
+        color: #111;
+      }
+      .bill-header .bill-details .estimate-bill {
+          font-weight: bold;
+      }
+
+      /* Calculation Summary Section - ALIGNED TABLE */
+      #bill-calculation-summary {
+        background-color: #f7fce0; /* Light yellowish-green from image */
+        padding: 10px;
+        border-radius: 4px;
+      }
+      #summary-table {
+          width: 100%;
+          border-collapse: collapse;
+          font-family: monospace;
+          line-height: 1.5;
+          font-size: 14px;
+      }
+      #summary-table td {
+          padding: 2px 5px;
+          vertical-align: top;
+          white-space: nowrap;
+      }
+      /* --- NEW: Red separator lines --- */
+      #summary-table tbody tr:not(:last-child) {
+        border-bottom: 1px solid red;
+      }
+      #summary-table .col1 { text-align: left; }
+      #summary-table .col2, #summary-table .col4, #summary-table .col6, #summary-table .col8, #summary-table .col10, #summary-table .col12, #summary-table .col14 { text-align: right; }
+      #summary-table .col3, #summary-table .col5, #summary-table .col7, #summary-table .col9, #summary-table .col11, #summary-table .col13, #summary-table .col15 { text-align: center; }
+      #summary-table .col16 { text-align: right; }
+      
+      #summary-table .final-col-1 {
+          text-align: right;
+          min-width: 80px;
+      }
+      #summary-table .final-col-2 {
+          text-align: center;
+          min-width: 20px;
+      }
+      #summary-table .final-col-3 {
+          text-align: right;
+          font-weight: bold;
+          min-width: 120px; 
+      }
+
+      /* Final Bill Table Section */
+      .bill-table-container {
+        border: 1px solid #ccc;
+        border-radius: 4px;
+      }
+      .bill-table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+      .bill-table th, .bill-table td {
+        border: 1px solid #ccc;
+        padding: 8px 6px;
+        text-align: right; 
+        font-size: 12px;
+      }
+      .bill-table th:first-child, .bill-table td:first-child {
+        text-align: left; 
+      }
+      .bill-table thead th {
+        background: #5d0f6f; 
+        color: #fff;
+        font-weight: bold;
+        white-space: nowrap;
+      }
+      .bill-table thead tr:nth-child(2) th {
+        background: #85379e; 
+        color: #fff;
+      }
+      .bill-table .total-row {
+        background-color: #791b49; 
+        font-weight: bold;
+        color: #fff;
+      }
+      .bill-table .total-row td {
+        text-align: right;
+        border: 1px solid #ccc;
+      }
+      .bill-table .total-row td:first-child {
+        text-align: left;
+      }
+      
+      .final-total-box {
+          background-color: #ff91b1; 
+          color: #111;
+          font-weight: bold;
+          font-size: 18px;
+          padding: 15px;
+          text-align: center;
+          margin-top: 20px;
+          border-radius: 8px;
+          border: 1px solid #ccc;
+      }
+      .final-total-box span {
+          display: block;
+          font-size: 14px;
+          font-weight: normal;
+      }
+      
+      /* A4 LANDSCAPE PRINT STYLES */
+      @media print {
+          body {
+              background-color: #fff;
+              margin: 0;
+              padding: 0;
+          }
+          #calculator-section {
+              display: none; 
+          }
+          #bill-container {
+              width: 287mm; 
+              height: 190mm; 
+              box-shadow: none;
+              border: none;
+              border-radius: 0;
+              margin: 0;
+              padding: 5mm;
+          }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="calculator-section">
+      <h2>Gold & Silver Ornament Calculator (v2.2)</h2>
+      <div class="rate-inputs">
+        <label>GRateToday: <input type="number" id="GRateToday" step="1" max="99999" value="0" /></label>
+        <label>SRateToday: <input type="number" id="SRateToday" step="0.01" max="999.99" value="0.00" /></label>
+      </div>
+      <div class="table-container">
+        <table id="calcTable">
+          <thead>
+            <tr>
+              <th>Type</th>
+              <th>Item</th>
+              <th>Weight</th>
+              <th>%</th>
+              <th>W.Wt</th>
+              <th>T.Wt</th>
+              <th>1gRate</th>
+              <th>Mkg</th>
+              <th>Total</th>
+              <th>SGST/Less%</th>
+              <th>CGST/LessAmt</th>
+              <th>S.No</th>
+              <th>S.Rate</th>
+            </tr>
+          </thead>
+          <tbody id="calcBody"></tbody>
+        </table>
+      </div>
+       <div class="control-buttons">
+          <button id="btnClear">Clear Last Bill</button>
+          <button id="btnPrint">Print</button>
+          <button id="btnExit">Exit Programme</button>
+       </div>
+    </div>
+
+    <div id="bill-container">
+      <div class="bill-header">
+        <div class="shop-info">
+          <h1>SRI BALAJI THANGA MALIGAI</h1>
+          <p>49/3&4, Gandhi Road, CHEYYAR - 604 407. TN</p>
+          <p>9597879861, 9843829129, 04182-220671</p>
+        </div>
+        <div class="bill-details">
+          <p class="estimate-bill">*** Estimate Bill ***</p>
+          <p>Bill No: <span id="bill-number">1</span></p>
+          <p id="bill-date"></p>
+        </div>
+      </div>
+
+      <div id="bill-calculation-summary">
+        <table id="summary-table">
+          <tbody>
+            </tbody>
+        </table>
+      </div>
+
+      <div class="bill-table-container">
+        <table class="bill-table">
+          <thead>
+            <tr>
+              <th rowspan="2">Item Description</th>
+              <th colspan="2">New Item Weight</th>
+              <th colspan="2">Old Item Weight</th>
+              <th rowspan="2">Old Item Amount</th>
+              <th rowspan="2">New Item Amount</th>
+            </tr>
+            <tr>
+              <th>Gold</th>
+              <th>Silver</th>
+              <th>Gold</th>
+              <th>Silver</th>
+            </tr>
+          </thead>
+          <tbody id="bill-table-body">
+            </tbody>
+          <tfoot>
+            <tr class="total-row">
+              <td>Total</td>
+              <td id="total-new-gold-weight"></td>
+              <td id="total-new-silver-weight"></td>
+              <td id="total-old-gold-weight"></td>
+              <td id="total-old-silver-weight"></td>
+              <td id="total-old-amount"></td>
+              <td id="total-new-amount"></td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+      
+      <div class="final-total-box">
+          Total Amount
+          <p id="final-grand-total"></p>
+      </div>
+    </div>
+
+    <script>
+      (function () {
+        // Data and constants
+        const types = ["NG", "NS", "OG", "OS"];
+        const items = [
+          "Kammal", "Ring", "Thali", "Valayal", "Chain", "Haram", "Jimikki", "Besar",
+          "Neclace", "Kalchain", "Annacoir", "Chain Silver", "Metti", "Side Metti",
+          "Gift Item", "Ring Silver", "Others", "Gold Item", "Silver Item",
+          "Bracelet", "Nanal", "Cristal", "Doller", "Coin", "Item", "Kalkasu",
+          "Mattal", "Nathiya Kammal", "Nathiya Mattal", "Others", "Gold Item",
+          "Silver Item", "Saradu", "Old", "Thali Uru", "Valayam", "Kuthu Kambi",
+          "Necklace", "Old Silver", "Fancy Kalchain", "Uruttu Annacoir",
+          "Pattai Annacoir", "Bracelet Silver", "Thattu Silver", "Gift Item Silver",
+          "Kamatchi Vilakku", "Thayathu", "Uruttu Metti", "Fancy Metti", "Patha",
+        ];
+        const rows = 5;
+        const mkgTable = [
+          { from: 0.001, to: 0.55, val: 240 }, { from: 0.551, to: 0.75, val: 275 },
+          { from: 0.751, to: 1.0, val: 350 }, { from: 1.001, to: 1.55, val: 425 },
+          { from: 1.551, to: 2.25, val: 550 }, { from: 2.251, to: 3.25, val: 670 },
+          { from: 3.251, to: 4.25, val: 770 }, { from: 4.251, to: 5.25, val: 850 },
+          { from: 5.251, to: 6.25, val: 950 }, { from: 6.251, to: 7.5, val: 1300 },
+          { from: 7.501, to: 8.5, val: 1600 }, { from: 8.501, to: 10.5, val: 1750 },
+          { from: 10.501, to: 12.5, val: 1750 }, { from: 12.501, to: 16.5, val: 1950 },
+          { from: 16.501, to: 20.5, val: 2500 }, { from: 20.501, to: 24.5, val: 2950 },
+          { from: 24.501, to: 32.5, val: 4250 }, { from: 32.501, to: 40.5, val: 4900 },
+          { from: 40.501, to: 48.5, val: 5500 }, { from: 48.501, to: 65.5, val: 6000 },
+          { from: 65.501, to: 99.5, val: 6500 }, { from: 99.501, to: 150.5, val: 7500 },
+          { from: 150.501, to: 1000.0, val: 15000 },
+        ];
+
+        // Utility functions
+        function formatTo3Decimals(input) {
+          let num = parseFloat(input.value) || 0;
+          if (num === 0) {
+              input.value = '';
+          } else {
+              input.value = num.toFixed(3);
+          }
+        }
+        function createNumInput(step, value, readonly = false, max = null) {
+          const inp = document.createElement("input");
+          inp.type = "number";
+          inp.step = step;
+          inp.value = value;
+          if (readonly) {
+            inp.readOnly = true;
+            inp.classList.add("readonly");
+          }
+          if (max !== null) inp.max = max;
+          inp.addEventListener("focus", function () { this.select(); });
+          inp.addEventListener("mouseup", function (e) { e.preventDefault(); });
+          return inp;
+        }
+        
+        function setInputValue(input, value, decimals) {
+            if (value === 0 || isNaN(value)) {
+                input.value = '';
+            } else {
+                input.value = value.toFixed(decimals);
+            }
+        }
+        
+        function formatBillValue(value, decimals) {
+            if (value === 0 || isNaN(value)) {
+                return '';
+            }
+            return value.toFixed(decimals);
+        }
+
+        // Main logic to create the interactive calculator rows
+        function createRow() {
+          const tr = document.createElement("tr");
+          let td;
+          // Column 0: Type
+          td = document.createElement("td");
+          const selType = document.createElement("select");
+          types.forEach((t) => {
+            let o = document.createElement("option"); o.value = t; o.text = t; selType.appendChild(o);
+          });
+          td.appendChild(selType);
+          tr.appendChild(td);
+
+          // Column 1: Item
+          td = document.createElement("td");
+          const selItem = document.createElement("select");
+          items.forEach((it) => {
+            let o = document.createElement("option"); o.value = it; o.text = it; selItem.appendChild(o);
+          });
+          td.appendChild(selItem);
+          tr.appendChild(td);
+          
+          // Column 2: Weight
+          td = document.createElement("td");
+          let weightInput = createNumInput("0.001", "", false, 99999.999);
+          weightInput.addEventListener("blur", function () { formatTo3Decimals(this); });
+          td.appendChild(weightInput);
+          tr.appendChild(td);
+
+          // Column 3: %
+          td = document.createElement("td");
+          td.appendChild(createNumInput("1", "14", false, 99));
+          tr.appendChild(td);
+
+          // Column 4: W.Wt
+          td = document.createElement("td");
+          td.appendChild(createNumInput("0.001", "", true, 999.999));
+          tr.appendChild(td);
+
+          // Column 5: T.Wt
+          td = document.createElement("td");
+          td.appendChild(createNumInput("0.001", "", true, 99999.999));
+          tr.appendChild(td);
+          
+          // Column 6: 1gRate
+          td = document.createElement("td");
+          td.appendChild(createNumInput("0.01", "", false, 99999.99));
+          tr.appendChild(td);
+          
+          // Column 7: Mkg
+          td = document.createElement("td");
+          td.appendChild(createNumInput("1", "", false, 99999));
+          tr.appendChild(td);
+
+          // Column 8: Total
+          td = document.createElement("td");
+          td.appendChild(createNumInput("0.01", "", true, 99999999.99));
+          tr.appendChild(td);
+
+          // Column 9: SGST/Less%
+          td = document.createElement("td");
+          td.appendChild(createNumInput("0.01", "", false, 99999.99));
+          tr.appendChild(td);
+
+          // Column 10: CGST/LessAmt
+          td = document.createElement("td");
+          td.appendChild(createNumInput("0.01", "", true, 99999.99));
+          tr.appendChild(td);
+
+          // Column 11: S.No
+          td = document.createElement("td");
+          td.appendChild(createNumInput("1", "", false, 9999));
+          tr.appendChild(td);
+
+          // Column 12: S.Rate
+          td = document.createElement("td");
+          td.appendChild(createNumInput("0.01", "", false, 999.99));
+          tr.appendChild(td);
+
+          selType.addEventListener("change", () => {
+              calculateRow(tr, true); 
+          });
+            
+          tr.querySelectorAll("input,select").forEach((el) => {
+            if (el !== selType) {
+                el.addEventListener("input", () => { calculateRow(tr, false); });
+                el.addEventListener("change", () => { calculateRow(tr, false); });
+            }
+          });
+
+          document.getElementById("calcBody").appendChild(tr);
+        }
+        
+        function clearBill() {
+            if (!confirm("Are you sure you want to clear all fields and start a new bill?")) {
+                return;
+            }
+            
+            document.querySelectorAll("#calcBody tr").forEach(tr => {
+                const tds = tr.querySelectorAll("td");
+                tds[0].querySelector("select").selectedIndex = 0; 
+                tds[1].querySelector("select").selectedIndex = 0; 
+                tds[2].querySelector("input").value = ""; 
+                tds[3].querySelector("input").value = "14"; 
+                tds[6].querySelector("input").value = ""; 
+                tds[7].querySelector("input").value = ""; 
+                tds[9].querySelector("input").value = ""; 
+                tds[11].querySelector("input").value = ""; 
+                tds[12].querySelector("input").value = "";
+                calculateRow(tr);
+            });
+            
+            updateAllRates(); 
+            updateBill();
+            document.getElementById('bill-number').textContent = Math.floor(Math.random() * 1000) + 1;
+        }
+
+        function updateOneGRate(tr) {
+          const tds = tr.querySelectorAll("td");
+          const type = tds[0].querySelector("select").value;
+          const gRateToday = parseInt(document.getElementById("GRateToday").value) || 0;
+          const sRateToday = parseFloat(document.getElementById("SRateToday").value) || 0;
+          const oneGRateInput = tds[6].querySelector("input");
+          
+          if(type === "NG") setInputValue(oneGRateInput, gRateToday, 2);
+          else if (type === "NS") setInputValue(oneGRateInput, sRateToday, 2);
+          else if (type === "OG") setInputValue(oneGRateInput, gRateToday, 2);
+          else if (type === "OS") setInputValue(oneGRateInput, (sRateToday > 1 ? sRateToday - 1 : 0), 2);
+          else { oneGRateInput.value = ''; }
+        }
+
+        function calculateRow(tr, typeChanged = false) {
+          const tds = tr.querySelectorAll("td");
+          const type = tds[0].querySelector("select").value;
+          const wastageInput = tds[3].querySelector("input");
+          const sgstInput = tds[9].querySelector("input");
+          
+          if (typeChanged) {
+            switch (type) {
+              case "OG":
+                wastageInput.value = "5";
+                sgstInput.value = "12";
+                break;
+              case "OS":
+                wastageInput.value = "20";
+                sgstInput.value = "";
+                break;
+              case "NS":
+                wastageInput.value = "10";
+                sgstInput.value = "";
+                break;
+              case "NG":
+              default:
+                wastageInput.value = "14";
+                sgstInput.value = "";
+                break;
+            }
+          }
+          
+          updateOneGRate(tr);
+
+          const weight = parseFloat(tds[2].querySelector("input").value) || 0;
+
+          const mkgCell = tds[7].querySelector("input");
+          if (type === "NG" && weight > 0) {
+            mkgCell.readOnly = true;
+            let foundMkg = false;
+            for (let i of mkgTable) {
+              if (weight >= i.from && weight <= i.to) {
+                mkgCell.value = i.val;
+                foundMkg = true;
+                break; 
+              }
+            }
+            if (!foundMkg) mkgCell.value = "";
+          } else if (type === "NS" && weight > 0) {
+            mkgCell.readOnly = false;
+            setInputValue(mkgCell, weight * 10, 0);
+          } else {
+            mkgCell.readOnly = false;
+            if (typeChanged) mkgCell.value = "";
+          }
+
+          if (weight === 0) {
+            setInputValue(tds[4].querySelector("input"), 0, 3);
+            setInputValue(tds[5].querySelector("input"), 0, 3);
+            setInputValue(tds[8].querySelector("input"), 0, 2);
+            setInputValue(tds[10].querySelector("input"), 0, 2);
+            if(type !== "OG") {
+                 setInputValue(tds[9].querySelector("input"), 0, 2);
+            }
+            updateBill();
+            return;
+          }
+
+          const wastagePer = parseFloat(wastageInput.value) || 0;
+          const wastageWt = weight * (wastagePer / 100);
+          const totalWt = (type === "OG" || type === "OS") ? (weight - wastageWt) : (weight + wastageWt);
+          const gramRate = parseFloat(tds[6].querySelector("input").value) || 0;
+          const making = parseFloat(mkgCell.value) || 0;
+          
+          const cgstInput = tds[10].querySelector("input");
+          const totalInput = tds[8].querySelector("input");
+
+          let cgstValue = 0, totalValue = 0;
+
+          if (type === "OG" || type === "OS") {
+            sgstInput.readOnly = false;
+            const lessPercent = parseFloat(sgstInput.value) || 0; 
+            const baseForLess = totalWt * gramRate;
+            const lessAmount = baseForLess * (lessPercent / 100);
+            cgstValue = lessAmount;
+            totalValue = baseForLess - lessAmount;
+          } else {
+            sgstInput.readOnly = true;
+            let baseAmt = totalWt * gramRate + making;
+            const sgst = baseAmt * 0.015;
+            const cgst = sgst;
+            setInputValue(sgstInput, sgst, 2);
+            cgstValue = cgst;
+            totalValue = baseAmt + sgst + cgst;
+          }
+
+          setInputValue(tds[4].querySelector("input"), wastageWt, 3);
+          setInputValue(tds[5].querySelector("input"), totalWt, 3);
+          setInputValue(cgstInput, cgstValue, 2);
+          setInputValue(totalInput, totalValue, 2);
+
+          updateBill();
+        }
+        
+        function updateBill() {
+          const calcBody = document.getElementById("calcBody");
+          const summaryTableBody = document.querySelector("#summary-table tbody");
+          const billTableBody = document.getElementById("bill-table-body");
+          
+          summaryTableBody.innerHTML = '';
+          billTableBody.innerHTML = '';
+
+          let totalNewGoldWeight = 0, totalNewSilverWeight = 0;
+          let totalOldGoldWeight = 0, totalOldSilverWeight = 0;
+          let totalNewAmount = 0, totalOldAmount = 0;
+          let rowCount = 0;
+
+          Array.from(calcBody.children).forEach((tr) => {
+            const tds = tr.querySelectorAll("td");
+            const type = tds[0].querySelector("select").value;
+            const item = tds[1].querySelector("select").value;
+            const weight = parseFloat(tds[2].querySelector("input").value) || 0;
+
+            if (weight > 0) {
+              rowCount++;
+              const wastageWt = parseFloat(tds[4].querySelector("input").value) || 0;
+              const totalWt = parseFloat(tds[5].querySelector("input").value) || 0;
+              const gramRate = parseFloat(tds[6].querySelector("input").value) || 0;
+              const making = parseFloat(tds[7].querySelector("input").value) || 0;
+              const totalAmount = parseFloat(tds[8].querySelector("input").value) || 0;
+              const summaryTr = document.createElement('tr');
+              let calculationString;
+              
+              if (type === "NG" || type === "NS") {
+                const sgst = parseFloat(tds[9].querySelector("input").value) || 0;
+                const cgst = parseFloat(tds[10].querySelector("input").value) || 0;
+                calculationString = `
+                    <td class="col1">${item}</td>
+                    <td class="col2">${formatBillValue(weight, 3)}</td><td class="col3">+</td>
+                    <td class="col4">${formatBillValue(wastageWt, 3)}</td><td class="col5">=</td>
+                    <td class="col6">${formatBillValue(totalWt, 3)}</td><td class="col7">X</td>
+                    <td class="col8">${formatBillValue(gramRate, 2)}</td><td class="col9">+</td>
+                    <td class="col10">${formatBillValue(making, 2)}</td><td class="col11">+</td>
+                    <td class="final-col-1">${formatBillValue(sgst, 2)}</td><td class="final-col-2">+</td>
+                    <td class="final-col-1">${formatBillValue(cgst, 2)}</td><td class="final-col-2">=</td>
+                    <td class="final-col-3">${formatBillValue(totalAmount, 2)}</td>`;
+                if (type === "NG") totalNewGoldWeight += weight;
+                if (type === "NS") totalNewSilverWeight += weight;
+                totalNewAmount += totalAmount;
+              } else if (type === "OG" || type === "OS") {
+                 const lessAmount = parseFloat(tds[10].querySelector("input").value) || 0;
+                 calculationString = `
+                    <td class="col1">${item}</td>
+                    <td class="col2">${formatBillValue(weight, 3)}</td><td class="col3">-</td>
+                    <td class="col4">${formatBillValue(wastageWt, 3)}</td><td class="col5">=</td>
+                    <td class="col6">${formatBillValue(totalWt, 3)}</td><td class="col7">X</td>
+                    <td class="col8">${formatBillValue(gramRate, 2)}</td><td class="col9">-</td>
+                    <td class="col10">${formatBillValue(lessAmount, 2)}</td><td class="col11"></td>
+                    <td class="final-col-1"></td><td class="final-col-2"></td>
+                    <td class="final-col-1"></td><td class="final-col-2">=</td>
+                    <td class="final-col-3">${formatBillValue(totalAmount, 2)}</td>`;
+                if (type === "OG") totalOldGoldWeight += weight;
+                if (type === "OS") totalOldSilverWeight += weight;
+                totalOldAmount += totalAmount;
+              }
+              summaryTr.innerHTML = calculationString;
+              summaryTableBody.appendChild(summaryTr);
+
+              const billTr = document.createElement('tr');
+              billTr.innerHTML = `<td>${item}</td>
+                <td>${formatBillValue((type === "NG" ? weight : 0), 3)}</td>
+                <td>${formatBillValue((type === "NS" ? weight : 0), 3)}</td>
+                <td>${formatBillValue((type === "OG" ? weight : 0), 3)}</td>
+                <td>${formatBillValue((type === "OS" ? weight : 0), 3)}</td>
+                <td>${formatBillValue(((type === "OG" || type === "OS") ? totalAmount : 0), 2)}</td>
+                <td>${formatBillValue(((type === "NG" || type === "NS") ? totalAmount : 0), 2)}</td>`;
+              billTableBody.appendChild(billTr);
+            }
+          });
+
+          for (let i = rowCount; i < 5; i++) {
+              const emptySummaryTr = document.createElement('tr');
+              emptySummaryTr.innerHTML = '<td colspan="16" style="border:none;">&nbsp;</td>';
+              summaryTableBody.appendChild(emptySummaryTr);
+              const emptyTr = document.createElement('tr');
+              emptyTr.innerHTML = '<td>&nbsp;</td><td></td><td></td><td></td><td></td><td></td><td></td>';
+              billTableBody.appendChild(emptyTr);
+          }
+
+          document.getElementById('total-new-gold-weight').textContent = formatBillValue(totalNewGoldWeight, 3);
+          document.getElementById('total-new-silver-weight').textContent = formatBillValue(totalNewSilverWeight, 3);
+          document.getElementById('total-old-gold-weight').textContent = formatBillValue(totalOldGoldWeight, 3);
+          document.getElementById('total-old-silver-weight').textContent = formatBillValue(totalOldSilverWeight, 3);
+          document.getElementById('total-new-amount').textContent = formatBillValue(totalNewAmount, 2);
+          document.getElementById('total-old-amount').textContent = formatBillValue(totalOldAmount, 2);
+
+          const finalTotal = totalNewAmount - totalOldAmount;
+          document.getElementById('final-grand-total').textContent = formatBillValue(finalTotal, 2);
+        }
+
+        function updateAllRates() {
+          document.querySelectorAll("#calcBody tr").forEach((tr) => {
+            calculateRow(tr, false);
+          });
+        }
+        
+        function enableKeyNavigation() {
+            const container = document.getElementById('calcBody');
+            
+            const allElements = Array.from(container.querySelectorAll('input, select'));
+            const totalCols = allElements.length / rows;
+
+            container.addEventListener('keydown', (e) => {
+                const isNavKey = ['Enter', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key);
+                if (!isNavKey) return;
+
+                const target = e.target;
+                if (target.tagName !== 'INPUT' && target.tagName !== 'SELECT') return;
+
+                e.preventDefault();
+
+                const currentIndex = allElements.indexOf(target);
+                if (currentIndex === -1) return;
+                
+                let nextIndex = -1;
+
+                switch (e.key) {
+                    case 'Enter':
+                    case 'ArrowRight':
+                        nextIndex = currentIndex + 1;
+                        break;
+                    case 'ArrowLeft':
+                        nextIndex = currentIndex - 1;
+                        break;
+                    case 'ArrowDown':
+                        nextIndex = currentIndex + totalCols;
+                        break;
+                    case 'ArrowUp':
+                        nextIndex = currentIndex - totalCols;
+                        break;
+                }
+                
+                const direction = (e.key === 'ArrowLeft' || e.key === 'ArrowUp') ? -1 : 1;
+                let nextFocusableElement = null;
+
+                for (let i = 0; i < allElements.length; i++) {
+                    const checkIndex = (nextIndex + (i * direction) + allElements.length) % allElements.length;
+                    const candidate = allElements[checkIndex];
+                    if (!candidate.readOnly) {
+                        nextFocusableElement = candidate;
+                        break;
+                    }
+                }
+
+                if (nextFocusableElement) {
+                    nextFocusableElement.focus();
+                    if (nextFocusableElement.tagName === 'INPUT') {
+                        nextFocusableElement.select();
+                    }
+                }
+            });
+        }
+        
+        // --- Initial setup ---
+        for (let i = 0; i < rows; i++) createRow();
+        
+        const now = new Date();
+        const options = { year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' };
+        document.getElementById('bill-date').textContent = now.toLocaleDateString('en-US', options);
+        document.getElementById('bill-number').textContent = Math.floor(Math.random() * 900) + 100;
+        
+        updateAllRates();
+        enableKeyNavigation();
+
+        // --- Event Listeners ---
+        document.getElementById("GRateToday").addEventListener("input", updateAllRates);
+        document.getElementById("SRateToday").addEventListener("input", updateAllRates);
+        
+        document.getElementById("btnClear").addEventListener("click", clearBill);
+        document.getElementById("btnPrint").addEventListener("click", () => {
+            window.print();
+        });
+        document.getElementById("btnExit").addEventListener("click", () => {
+            if (confirm("Are you sure you want to exit?")) {
+                window.close();
+            }
+        });
+      })();
+    </script>
+  </body>
+</html>
